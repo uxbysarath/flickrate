@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-export async function GET(req: Request) {
+export async function handler(req: Request, res) {
 
   // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
