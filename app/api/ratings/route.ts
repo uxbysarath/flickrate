@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 
 export async function GET(req: Request) {
+
+  // CORS headers
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  
   const { searchParams } = new URL(req.url);
 
   const imdbID = searchParams.get('imdbID');
