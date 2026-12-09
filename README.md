@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlickRate
 
-## Getting Started
+IMDb, Rotten Tomatoes and Metacritic ratings on Netflix and Prime Video, so you can decide what to watch without opening another tab.
 
-First, run the development server:
+[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/fnkdjokbhodipjkafeaokealjcccabdh) · [Product page](https://presdinworks.in/flick-rate) · [Privacy policy](Privacy%20Policy.md)
+
+This repository has both halves of the product:
+
+| Folder | What it is |
+| --- | --- |
+| [`extension/`](extension) | The Chrome extension (Manifest V3). Detects titles on Netflix and Prime Video and shows their ratings. |
+| [`app/api/ratings/`](app/api/ratings/route.ts) | The ratings API (Next.js route, deployed on Vercel). A thin proxy in front of OMDb. |
+
+## How it works
+
+1. A content script (`extension/content.js`) runs on `netflix.com` and `primevideo.com`. It watches the page for title cards and episode rows and reads the title, plus the year, season or episode number where available.
+2. It calls the ratings API with that title.
+3. The API looks the title up on [OMDb](https://www.omdbapi.com/) using a key kept in a server environment variable, and returns the JSON.
+4. The extension injects an IMDb / Rotten Tomatoes / Metacritic row into the page. The IMDb score links to the title's IMDb page.
+
+It works for movies, series and individual episodes.
+
+### Extension permissions
+
+- `storage`
+- Host access to the ratings API only
+- Content scripts on `*.netflix.com` and `*.primevideo.com` only
+
+### Privacy
+
+To look up a rating, the extension sends the title you are viewing (and the year, season or episode where relevant) to the ratings API. It does not read your account or your viewing history. See the [privacy policy](Privacy%20Policy.md).
+
+## Run it locally
+
+**The extension**
+
+1. Clone this repository.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Choose **Load unpacked** and select the `extension/` folder.
+4. Open Netflix or Prime Video and hover a title.
+
+By default it calls the hosted API. To point it at your own, change the URL in `extension/content.js` and `host_permissions` in `extension/manifest.json`.
+
+**The API**
 
 ```bash
+npm install
+echo "OMDB_KEY=your_omdb_key" > .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then try `http://localhost:3000/api/ratings?t=Inception&type=movie`. You need your own free OMDb key.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Status
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Version 1.0. Built and maintained by [Presdin Works](https://presdinworks.in).
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT. See [LICENSE](LICENSE).
