@@ -1,17 +1,18 @@
 {
   "manifest_version": 3,
   "name": "FlickRate — IMDb Ratings on Netflix & Prime Video",
-  "version": "1.0",
-  "description": "See IMDb, Rotten Tomatoes & Metacritic ratings on streaming instantly, in Netflix and Prime Video.",
-  "permissions": ["storage"],
+  "version": "1.1",
+  "minimum_chrome_version": "120",
+  "background": { "service_worker": "background.js" },
+  "description": "See available IMDb, Rotten Tomatoes and Metacritic ratings on Netflix and Prime Video, or search IMDb when a score is missing.",
   "content_scripts": [
     {
-      "matches": ["*://*.netflix.com/*", "*://*.primevideo.com/*"],
-      "js": ["content.js"],
-      "run_at": "document_end"
+      "matches": ["https://*.netflix.com/*", "https://*.primevideo.com/*"],
+      "js": ["matching.js", "ratings.js", "content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_start"
     }
   ],
-  "host_permissions": ["https://flickrate-alpha.vercel.app/*"],
   "icons": {
     "64": "FlickRate64.png",
     "128": "FlickRate128.png"
